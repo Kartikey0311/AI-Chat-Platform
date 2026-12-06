@@ -19,31 +19,49 @@ Communication style:
 """
 
 
-def main():
-    print("===== NOVA AI ASSISTANT =====")
-    print("Type 'exit' to quit.\n")
-
-    conversation_history = [
+def create_conversation():
+    return [
         {
             "role": "system",
             "content": SYSTEM_PROMPT
         }
     ]
 
-    while True:
-        user_input = input("You: ")
 
-        if user_input.lower() in ["exit", "quit"]:
-            print("NOVA: Goodbye!")
+def main():
+    print("===== NOVA AI ASSISTANT =====")
+    print("Commands: /reset | /exit\n")
+
+    conversation_history = create_conversation()
+
+    while True:
+        user_input = input("You: ").strip()
+
+        # Exit command
+        if user_input.lower() in ["/exit", "exit", "quit"]:
+            print("\nNOVA: Goodbye!")
             break
 
+        # Ignore empty input
+        if not user_input:
+            continue
+
+        # Reset conversation
+        if user_input.lower() == "/reset":
+            conversation_history = create_conversation()
+            print("\nNOVA: Conversation has been reset.\n")
+            continue
+
+        # Add user message
         conversation_history.append({
             "role": "user",
             "content": user_input
         })
 
+        # Get model response
         response = get_response(conversation_history)
 
+        # Save assistant response
         conversation_history.append({
             "role": "assistant",
             "content": response
