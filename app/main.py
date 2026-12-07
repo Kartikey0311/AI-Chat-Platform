@@ -1,5 +1,8 @@
 
 from app.llm_client import stream_response
+from app.logger import get_logger
+
+logger = get_logger("main")
 
 SYSTEM_PROMPT = """
 You are NOVA, a helpful and intelligent AI assistant.
@@ -29,6 +32,8 @@ def create_conversation():
 
 
 def main():
+    logger.info("NOVA application started")
+
     print("===== NOVA AI ASSISTANT =====")
     print("Commands: /reset | /exit\n")
 
@@ -39,6 +44,7 @@ def main():
 
         if user_input.lower() in ["/exit", "exit", "quit"]:
             print("\nNOVA: Goodbye!")
+            logger.info("NOVA application shutting down")
             break
 
         if not user_input:
@@ -47,7 +53,10 @@ def main():
         if user_input.lower() == "/reset":
             conversation_history = create_conversation()
             print("\nNOVA: Conversation has been reset.\n")
+            logger.info("Conversation reset")
             continue
+
+        logger.info("User message received")
 
         conversation_history.append({
             "role": "user",
@@ -65,21 +74,22 @@ def main():
 
             print("\n")
 
-        except Exception as error:
-            # Remove the failed user message
+        except Exception:
             conversation_history.pop()
 
-            print("\n\nNOVA: Something went wrong. Please try again.")
-            print(f"Technical error: {type(error).__name__}: {error}\n")
+            logger.exception("Unexpected error during assistant response")
+
+            print("\n\nNOVA: Something went wrong. Please try again.\n")
             continue
 
-        # Save the complete assistant response
         complete_response = "".join(response_parts)
 
         conversation_history.append({
             "role": "assistant",
             "content": complete_response
         })
+
+        logger.info("Assistant response completed")
 
 
 if __name__ == "__main__":
