@@ -1,5 +1,5 @@
 
-from app.llm_client import get_response
+from app.llm_client import stream_response
 
 SYSTEM_PROMPT = """
 You are NOVA, a helpful and intelligent AI assistant.
@@ -54,26 +54,32 @@ def main():
             "content": user_input
         })
 
+        response_parts = []
+
+        print("\nNOVA: ", end="", flush=True)
+
         try:
-            response = get_response(conversation_history)
+            for chunk in stream_response(conversation_history):
+                print(chunk, end="", flush=True)
+                response_parts.append(chunk)
+
+            print("\n")
 
         except Exception as error:
-            # Remove the failed user request from history
+            # Remove the failed user message
             conversation_history.pop()
 
-            print("\nNOVA: I'm having trouble connecting right now.")
-            print("Please try again in a moment.")
-
-            # Useful diagnostic information during development
-            print(f"\nTechnical error: {type(error).__name__}: {error}\n")
+            print("\n\nNOVA: Something went wrong. Please try again.")
+            print(f"Technical error: {type(error).__name__}: {error}\n")
             continue
+
+        # Save the complete assistant response
+        complete_response = "".join(response_parts)
 
         conversation_history.append({
             "role": "assistant",
-            "content": response
+            "content": complete_response
         })
-
-        print(f"\nNOVA: {response}\n")
 
 
 if __name__ == "__main__":
