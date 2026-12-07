@@ -27,9 +27,14 @@ if not api_key:
     raise ValueError(f"GROQ_API_KEY not found. Checked: {ENV_FILE}")
 
 # Initialise Groq client
-client = Groq(api_key=api_key)
+client = Groq(
+    api_key=api_key,
+    timeout=30.0,
+    max_retries=2
+)
 
 MODEL = "openai/gpt-oss-120b"
+# MODEL = "invalid-model-for-testing"
 
 
 def get_response(messages: list) -> str:

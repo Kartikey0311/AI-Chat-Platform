@@ -37,31 +37,37 @@ def main():
     while True:
         user_input = input("You: ").strip()
 
-        # Exit command
         if user_input.lower() in ["/exit", "exit", "quit"]:
             print("\nNOVA: Goodbye!")
             break
 
-        # Ignore empty input
         if not user_input:
             continue
 
-        # Reset conversation
         if user_input.lower() == "/reset":
             conversation_history = create_conversation()
             print("\nNOVA: Conversation has been reset.\n")
             continue
 
-        # Add user message
         conversation_history.append({
             "role": "user",
             "content": user_input
         })
 
-        # Get model response
-        response = get_response(conversation_history)
+        try:
+            response = get_response(conversation_history)
 
-        # Save assistant response
+        except Exception as error:
+            # Remove the failed user request from history
+            conversation_history.pop()
+
+            print("\nNOVA: I'm having trouble connecting right now.")
+            print("Please try again in a moment.")
+
+            # Useful diagnostic information during development
+            print(f"\nTechnical error: {type(error).__name__}: {error}\n")
+            continue
+
         conversation_history.append({
             "role": "assistant",
             "content": response
